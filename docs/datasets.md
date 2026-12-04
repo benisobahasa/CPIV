@@ -32,3 +32,10 @@ LibriSpeech (https://www.openslr.org/12) and Mozilla Common Voice
 licences on those pages before use.
 
 Step-by-step usage: [getting_started.md](getting_started.md).
+
+## Corpus used for the published results
+- **Free Spoken Digit Dataset** (https://github.com/Jakobovski/free-spoken-digit-dataset): 6 speakers,
+  8 kHz, licensed CC BY-SA 4.0. CPIV's adapter (`cpiv.benchmark.fsdd_sources`) concatenates 5 random
+  digit recordings of one speaker into a 2-3 s utterance. This repository redistributes none of its
+  audio, only aggregate results. If you redistribute perturbed audio derived from FSDD, the
+  ShareAlike terms apply.

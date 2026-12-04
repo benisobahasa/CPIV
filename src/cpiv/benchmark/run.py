@@ -21,7 +21,7 @@ PROTOCOLS = {
 
 
 def train_and_evaluate(data: dict, mode: str = "paired", backend: str = "rf", seed: int = 0,
-                       n_estimators: int = 300, run_faithfulness: bool = True,
+                       n_estimators: int = 300, run_faithfulness: bool = True, faith_cases: int = 120,
                        model_path: str | Path | None = None) -> dict:
     X, names = select_mode(data, mode)
     Y = data["Y"]
@@ -59,7 +59,7 @@ def train_and_evaluate(data: dict, mode: str = "paired", backend: str = "rf", se
 
     if run_faithfulness and len(sp.get("test_seen", [])):
         idx = sp["test_seen"]
-        results["faithfulness"] = faithfulness(att, X[idx], Y[idx], max_cases=120, seed=seed)
+        results["faithfulness"] = faithfulness(att, X[idx], Y[idx], max_cases=faith_cases, seed=seed)
     results["_model"] = att
     return results
 

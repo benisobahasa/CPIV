@@ -1,31 +1,51 @@
 # CPIV: Causal Perturbation & Intervention for Voice
 
-CPIV is an open-source toolkit and benchmark for answering a question that most voice
-forensics systems skip: **why did this voice recording change?**
+**A local tool that tells you *why* a voice recording differs from a clean one, without
+sending the recording to anyone.**
 
-Instead of a single "genuine / fake" score, CPIV takes a reference recording and a test
-recording and estimates which known causes explain the difference (telephone channel,
-codec compression, replay, noise, reverberation, voice conversion, pitch manipulation,
-natural speaker variation). Every attribution comes with **evidence**: phonetically
-interpretable measurements (F0, formants, jitter, shimmer, HNR, spectral tilt, bandwidth,
-decay rate, ...) and a **faithfulness test** showing those measurements really drive the
-decision.
+Most voice-forensics services return one opaque "real / fake" score and need you to upload
+the audio. CPIV runs entirely on your own computer (CPU only, no account, no cloud, no
+network code), takes a reference recording and a test recording, and reports which known
+causes explain the difference: telephone channel, codec compression, replay, noise,
+reverberation, voice conversion (proxy), pitch change, natural speaker variation. Each answer
+comes with the measured acoustic evidence (F0, formants, jitter, shimmer, HNR, spectral tilt,
+bandwidth, decay rate, ...) and a warning when the pattern looks unfamiliar. See
+[docs/local_first.md](docs/local_first.md).
 
-> **Status: research prototype (v0.2).** The pipeline, benchmark generator and
-> explanation tests are complete and tested. Scientific claims still require
-> experiments on real corpora (see [docs/roadmap.md](docs/roadmap.md)). CPIV makes no
-> claim to be a finished or competitor-free technology.
+It is also an open **multi-label benchmark with interventional ground truth**: every test
+clip is produced by a controlled intervention on a clean recording, so its cause is known by
+construction. The benchmark includes faithfulness tests for the explanations, held-out cause
+combinations the model never saw in training, and manipulations outside the known cause list.
+"Causal" refers to this interventional design of the labels; the model itself reports what it
+relies on, not proven physical mechanisms.
 
-## Why this design
+> **Status: research prototype (v0.3).** Measured on a public corpus, see the results below.
+> It is not a finished forensic product and makes no claim to be competitor-free.
 
-| Idea | How CPIV implements it |
-|---|---|
-| Causal ground truth | Each test clip is produced by **controlled interventions** on a clean recording, so the true cause is known by construction |
-| Multi-cause reality | Labels are multi-label; causes can be combined (`replay + additive_noise`) |
-| Evidence, not scores | Occlusion-based evidence per cause with phonetic descriptions, z-scores and group-level contributions |
-| Trustworthy explanations | Deletion and sufficiency tests compare evidence features against random features |
-| Unknown manipulations | Four manipulations are never trained on; a novelty score flags patterns outside the known cause space |
-| Robustness protocols | Severity shift, held-out cause combinations, unseen manipulations, optional cross-corpus data |
+## Results on a public corpus
+
+Free Spoken Digit Dataset (6 speakers, CC BY-SA 4.0), 5 seeds, speaker-disjoint train / validation /
+test. Mean ± 95% confidence half-width (t-interval over seeds). Full tables, setup and limitations:
+[docs/results_fsdd.md](docs/results_fsdd.md); reproduce with
+[experiments/fsdd_experiment.py](experiments/fsdd_experiment.py).
+
+| System | seen causes (micro-F1) | stronger than training | unseen cause combinations |
+|---|---|---|---|
+| CPIV, paired mode, random forest | **0.861 ± 0.051** | **0.868 ± 0.033** | 0.399 ± 0.044 |
+| blind mode (no reference), random forest | 0.708 ± 0.107 | 0.735 ± 0.061 | 0.381 ± 0.061 |
+| paired mode, logistic regression baseline | 0.779 ± 0.065 | 0.765 ± 0.051 | 0.631 ± 0.026 |
+
+- **Explanations are not decorative.** Keeping only the 5 cited evidence features retains a larger
+  share of the model's original confidence than keeping 5 random features (difference +0.430 ± 0.110,
+  positive in 5 of 5 seeds). Removing the 5 cited features lowers the predicted probability by
+  0.313 ± 0.024 more than removing 5 random ones. The deletion test is partly self-consistent by
+  construction; the sufficiency test is the stronger evidence.
+- **Unseen cause combinations are an open problem.** The random forest gets *every* cause right on
+  0.4% ± 1.2% of unseen-combination samples; it predicts about 0.6 causes per sample when 2 are true,
+  and the simpler logistic regression is better (15% ± 6% exactly right). The benchmark exposes this failure.
+- **Unknown manipulations are detected only weakly:** AUROC 0.621 ± 0.089 (0.5 = chance).
+- **Not yet tested:** real phone calls, real replay recordings, neural voice cloning, more than 6
+  speakers, other languages.
 
 ## Install
 
@@ -39,7 +59,8 @@ pip install -e ".[dev]"
 Requires Python 3.10+. No GPU, paid API or server needed.
 
 > New here? Follow [docs/getting_started.md](docs/getting_started.md) for a macOS walk-through
-> from install to a real-corpus experiment.
+> from install to a real-corpus experiment, or [docs/local_first.md](docs/local_first.md) to check
+> your own recordings.
 
 ## 60-second demo (synthetic voices, no downloads)
 
@@ -110,12 +131,15 @@ src/cpiv/
   attribution/     multi-label model, open-set novelty, evidence, faithfulness tests
   benchmark/       source splitting, dataset generation, metrics, protocol runner
   cli.py           `cpiv` command
+experiments/       reproducible public-corpus experiment, per-seed raw results, failure diagnosis
 tests/             pytest suite (CI on Python 3.10-3.12)
 docs/              methodology, protocol, CLI, model/dataset cards, prior-art protocol, roadmap
 ```
 
 ## Known limitations (please read)
 
+- **Measured weaknesses:** unseen cause combinations (random forest fails, see results), weak
+  open-set detection, and only 6 speakers / 8 kHz / one language tested so far.
 - **Voice conversion is a proxy** (joint F0 + formant shift). Plug real VC/voice-cloning
   systems in via `ExternalVoiceConversion` ([example](examples/plug_in_voice_conversion.py)).
 - **Replay and reverberation are simulated** with a statistical room model; real

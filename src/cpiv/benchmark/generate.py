@@ -72,7 +72,13 @@ def assign_source_splits(items: list[dict], frac=(0.6, 0.1, 0.3), seed: int = 0)
 
 
 def _load_source(it: dict, max_seconds: float, sr: int) -> np.ndarray:
-    if "synth" in it:
+    if "concat" in it:
+        gap = np.zeros(int(it.get("gap_ms", 80) / 1000 * sr), dtype=np.float32)
+        parts: list[np.ndarray] = []
+        for path in it["concat"]:
+            parts += [peak_normalize(load_audio(path, sr), 0.8), gap]
+        y = np.concatenate(parts)
+    elif "synth" in it:
         s = it["synth"]
         y = synth_voice(s["seed"], s["duration"], sr, s["f0"], s["fs"])
     else:
@@ -115,7 +121,8 @@ def _process(it: dict, ci: int, cond: Condition, seed: int, paired: bool, sr: in
 def build_dataset(items: list[dict], out_dir: str | Path | None = None, paired: bool = True,
                   seed: int = 0, per_cause: int = 2, n_pairs: int = 2, n_unknown: int = 1,
                   max_seconds: float = 6.0, n_jobs: int = -1, sr: int = SAMPLE_RATE,
-                  intervention_kwargs: dict | None = None, verbose: bool = True) -> dict:
+                  intervention_kwargs: dict | None = None, verbose: bool = True,
+                  save_audio: bool = True, shard: tuple[int, int] | None = None) -> dict:
     """Generate the labelled benchmark and its feature matrix.
 
     If ``out_dir`` is given, audio files, a reference copy and ``manifest.jsonl`` are written
@@ -130,11 +137,14 @@ def build_dataset(items: list[dict], out_dir: str | Path | None = None, paired: 
                                       n_pairs=n_pairs, n_unknown=n_unknown)
         for ci, c in enumerate(conds):
             jobs.append((it, ci, c))
+    if shard is not None:   # (index, count): process every count-th job; merge with merge_datasets
+        jobs = jobs[shard[0]::shard[1]]
     if verbose:
         print(f"[cpiv] generating {len(jobs)} samples from {len(items)} sources "
               f"({len(set(split_map.values()))} source partitions)")
     results = Parallel(n_jobs=n_jobs)(
-        delayed(_process)(it, ci, c, seed, paired, sr, max_seconds, out, intervention_kwargs or {})
+        delayed(_process)(it, ci, c, seed, paired, sr, max_seconds, out if save_audio else None,
+                          intervention_kwargs or {})
         for it, ci, c in jobs)
     errors = [r["error"] for r in results if r and "error" in r]
     good = [r for r in results if r and "error" not in r]
@@ -163,6 +173,17 @@ def load_dataset(out_dir: str | Path) -> dict:
     meta = [json.loads(line) for line in open(out / "manifest.jsonl")]
     return {"X": z["X"], "Y": z["Y"], "feature_names": list(z["names"]), "meta": meta,
             "paired": bool(z["paired"])}
+
+
+def merge_datasets(dirs: list[str | Path]) -> dict:
+    """Concatenate datasets written by sharded ``build_dataset`` runs."""
+    parts = [load_dataset(d) for d in dirs]
+    names = parts[0]["feature_names"]
+    if any(p["feature_names"] != names for p in parts):
+        raise ValueError("shards were built with different feature layouts")
+    return {"X": np.concatenate([p["X"] for p in parts]), "Y": np.concatenate([p["Y"] for p in parts]),
+            "feature_names": names, "meta": [m for p in parts for m in p["meta"]],
+            "paired": parts[0]["paired"]}
 
 
 def split_indices(data: dict) -> dict[str, np.ndarray]:

@@ -8,8 +8,8 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
-data/
-runs/
+/data/
+/runs/
 *.joblib
 *.wav
 !tests/fixtures/*.wav

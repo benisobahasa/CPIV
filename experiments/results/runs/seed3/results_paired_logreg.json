@@ -1,0 +1,173 @@
+{
+  "mode": "paired",
+  "backend": "logreg",
+  "n_features": 104,
+  "n_train": 252,
+  "protocols": {
+    "test_seen": {
+      "n": 136,
+      "macro_f1": 0.7511223648794806,
+      "micro_f1": 0.7284345047923323,
+      "subset_accuracy": 0.5220588235294118,
+      "hamming_loss": 0.078125,
+      "ece": 0.06841575010619191,
+      "per_cause_f1": {
+        "telephone_channel": 0.9696969696969697,
+        "codec_compression": 0.5,
+        "replay": 0.9411764705882353,
+        "additive_noise": 0.8888888888888888,
+        "reverberation": 0.8,
+        "voice_conversion": 0.7,
+        "pitch_manipulation": 0.5806451612903226,
+        "natural_variation": 0.6285714285714286
+      },
+      "mean_novelty": 0.4772471531289307
+    },
+    "test_severity": {
+      "n": 128,
+      "macro_f1": 0.7317816620448199,
+      "micro_f1": 0.7235294117647059,
+      "subset_accuracy": 0.4609375,
+      "hamming_loss": 0.091796875,
+      "ece": 0.09001489899690757,
+      "per_cause_f1": {
+        "telephone_channel": 0.8,
+        "codec_compression": 0.6818181818181818,
+        "replay": 0.8421052631578947,
+        "additive_noise": 0.5925925925925926,
+        "reverberation": 0.8421052631578947,
+        "voice_conversion": 0.6818181818181818,
+        "pitch_manipulation": 0.7111111111111111,
+        "natural_variation": 0.7027027027027027
+      },
+      "mean_novelty": 0.5730539756537931
+    },
+    "test_combo": {
+      "n": 48,
+      "macro_f1": 0.649249414405961,
+      "micro_f1": 0.6559139784946236,
+      "subset_accuracy": 0.14583333333333334,
+      "hamming_loss": 0.16666666666666666,
+      "ece": 0.12253057535904256,
+      "per_cause_f1": {
+        "telephone_channel": 0.7058823529411765,
+        "codec_compression": 0.46153846153846156,
+        "replay": 0.9285714285714286,
+        "additive_noise": 0.8,
+        "reverberation": 0.47619047619047616,
+        "voice_conversion": 0.6666666666666666,
+        "pitch_manipulation": 0.7741935483870968,
+        "natural_variation": 0.38095238095238093
+      },
+      "mean_novelty": 0.5285739918842927
+    },
+    "test_unknown": {
+      "n": 32,
+      "novelty": {
+        "auroc": 0.6638621794871796,
+        "fpr_at_novelty_1": 0.022435897435897436,
+        "tpr_at_novelty_1": 0.0
+      },
+      "uncertainty": {
+        "auroc": 0.3760016025641026,
+        "fpr_at_novelty_1": 0.0,
+        "tpr_at_novelty_1": 0.0
+      }
+    }
+  },
+  "confusion": {
+    "telephone_channel": {
+      "telephone_channel": 0.995464091886988,
+      "codec_compression": 0.27621022117008587,
+      "replay": 0.002011620173396494,
+      "additive_noise": 0.010042506114392027,
+      "reverberation": 0.07019221601645961,
+      "voice_conversion": 0.046367779494750586,
+      "pitch_manipulation": 0.07457232353624867,
+      "natural_variation": 0.013438368188074748
+    },
+    "codec_compression": {
+      "telephone_channel": 0.004262957709992619,
+      "codec_compression": 0.9048886347713296,
+      "replay": 1.9500714254680025e-05,
+      "additive_noise": 0.10039861215727038,
+      "reverberation": 0.006592599092866631,
+      "voice_conversion": 0.4252186820063331,
+      "pitch_manipulation": 0.00016029465302485935,
+      "natural_variation": 0.014255260198249449
+    },
+    "replay": {
+      "telephone_channel": 0.21972811606735881,
+      "codec_compression": 0.19012901859983194,
+      "replay": 0.9973694487986899,
+      "additive_noise": 0.30025042180819966,
+      "reverberation": 0.07517932248026182,
+      "voice_conversion": 1.1733167155095497e-08,
+      "pitch_manipulation": 0.02603638107529102,
+      "natural_variation": 0.009848476642810097
+    },
+    "additive_noise": {
+      "telephone_channel": 0.003614888435683525,
+      "codec_compression": 0.03198867467885699,
+      "replay": 0.0725675675484789,
+      "additive_noise": 0.999874275975684,
+      "reverberation": 0.00015220834784121322,
+      "voice_conversion": 0.05099529023978915,
+      "pitch_manipulation": 3.650951335787227e-05,
+      "natural_variation": 0.04395156338231177
+    },
+    "reverberation": {
+      "telephone_channel": 5.9920704403670026e-06,
+      "codec_compression": 0.4270684761951814,
+      "replay": 0.05838974437302893,
+      "additive_noise": 0.04695651871216726,
+      "reverberation": 0.980287510678489,
+      "voice_conversion": 4.694750997734244e-05,
+      "pitch_manipulation": 0.11560515527828143,
+      "natural_variation": 0.18700863062995757
+    },
+    "voice_conversion": {
+      "telephone_channel": 0.013374397343908833,
+      "codec_compression": 0.19536117020917515,
+      "replay": 5.747355920614603e-06,
+      "additive_noise": 0.1883586410508987,
+      "reverberation": 8.803502810613095e-06,
+      "voice_conversion": 0.8660980880191076,
+      "pitch_manipulation": 0.46288130839360875,
+      "natural_variation": 0.1774415667999519
+    },
+    "pitch_manipulation": {
+      "telephone_channel": 0.001669454185230302,
+      "codec_compression": 0.17450306949290695,
+      "replay": 0.06378884426433293,
+      "additive_noise": 0.09357058210236778,
+      "reverberation": 0.13928338817351696,
+      "voice_conversion": 0.18658005551569923,
+      "pitch_manipulation": 0.7944009547386948,
+      "natural_variation": 0.19178353144726093
+    },
+    "natural_variation": {
+      "telephone_channel": 0.059419158696042404,
+      "codec_compression": 0.19265347418638512,
+      "replay": 0.10743353976298699,
+      "additive_noise": 0.26776056204032317,
+      "reverberation": 0.23413262933447504,
+      "voice_conversion": 0.09513150085581315,
+      "pitch_manipulation": 0.03620858192420802,
+      "natural_variation": 0.7631043473968533
+    }
+  },
+  "n_samples": 680,
+  "split_sizes": {
+    "train": 252,
+    "test_seen": 136,
+    "test_severity": 128,
+    "test_combo": 48,
+    "test_unknown": 32,
+    "val": 84
+  },
+  "test_speakers": [
+    "lucas",
+    "nicolas"
+  ]
+}

@@ -14,9 +14,13 @@ from .config import CAUSES, UNKNOWN_CAUSES
 
 
 def _build(args) -> dict:
-    from .benchmark import build_dataset, collect_sources, synthetic_sources
+    from .benchmark import build_dataset, collect_sources, fsdd_sources, synthetic_sources
 
-    if args.sources:
+    if getattr(args, "corpus", "folder") == "fsdd":
+        if not args.sources:
+            sys.exit("--corpus fsdd needs --sources pointing at the FSDD 'recordings' folder")
+        items = fsdd_sources(args.sources, args.utts, seed=args.seed)
+    elif args.sources:
         items = collect_sources(args.sources, max_files=args.max_files, seed=args.seed,
                                 pattern=args.pattern, group_depth=args.group_depth)
         if not items:
@@ -24,7 +28,8 @@ def _build(args) -> dict:
     else:
         items = synthetic_sources(args.speakers, args.utts, seed=args.seed)
     return build_dataset(items, out_dir=args.out, paired=not args.blind, seed=args.seed,
-                         per_cause=args.per_cause, n_jobs=args.jobs)
+                         per_cause=args.per_cause, n_jobs=args.jobs,
+                         save_audio=not getattr(args, "no_audio", False))
 
 
 def cmd_list(_args) -> None:
@@ -50,6 +55,21 @@ def cmd_perturb(args) -> None:
 def cmd_build(args) -> None:
     data = _build(args)
     print(f"[cpiv] wrote {len(data['meta'])} samples to {args.out}")
+
+
+def cmd_fit(args) -> None:
+    """Train a model entirely on this machine from your own clean recordings."""
+    from .benchmark import save_report, to_markdown, train_and_evaluate
+
+    args.out_dir = Path(args.out)
+    args.out = None            # build in memory, nothing but features is kept
+    data = _build(args)
+    res = train_and_evaluate(data, mode="blind" if args.blind else "paired", seed=args.seed,
+                             n_estimators=args.trees, run_faithfulness=False,
+                             model_path=args.out_dir / "model.joblib")
+    save_report(res, args.out_dir)
+    print(to_markdown(res))
+    print(f"\nModel saved to {args.out_dir / 'model.joblib'}. Nothing left this computer.")
 
 
 def cmd_benchmark(args) -> None:
@@ -161,7 +181,23 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--blind", action="store_true", help="no reference recordings (blind mode)")
     s.add_argument("--jobs", type=int, default=-1)
     s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--corpus", choices=["folder", "fsdd"], default="folder",
+                   help="'fsdd': Free Spoken Digit Dataset layout (digits are concatenated per speaker)")
+    s.add_argument("--no-audio", action="store_true", help="keep only features and manifest (no wav files)")
     s.set_defaults(fn=cmd_build)
+
+    s = sub.add_parser("fit", help="train a model locally from your own clean recordings (no cloud)")
+    s.add_argument("--sources", required=True, help="folder of YOUR clean recordings, one sub-folder per speaker")
+    s.add_argument("--out", required=True, help="output folder for model.joblib and report.md")
+    s.add_argument("--pattern", default=None)
+    s.add_argument("--group-depth", type=int, default=0)
+    s.add_argument("--max-files", type=int, default=100)
+    s.add_argument("--per-cause", type=int, default=2)
+    s.add_argument("--blind", action="store_true")
+    s.add_argument("--trees", type=int, default=200)
+    s.add_argument("--jobs", type=int, default=-1)
+    s.add_argument("--seed", type=int, default=0)
+    s.set_defaults(fn=cmd_fit, corpus="folder", speakers=12, utts=3, synthetic=False)
 
     s = sub.add_parser("benchmark", help="train on a built benchmark and report all protocols")
     s.add_argument("--data", required=True)

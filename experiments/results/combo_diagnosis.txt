@@ -1,0 +1,3 @@
+Unseen cause combinations (every test sample has exactly 2 true causes); mean over seeds:
+rf      predicted causes/sample 0.57 | at least one true cause found 0.51 | both found 0.00 | nothing predicted 0.45   (seeds: [0, 1, 2, 3, 4])
+logreg  predicted causes/sample 1.51 | at least one true cause found 0.88 | both found 0.22 | nothing predicted 0.04   (seeds: [0, 1, 2, 3, 4])

@@ -1,7 +1,11 @@
 # Changelog
 
-## 0.2.2
-- First PyPI release
+## 0.3.0
+- First public-corpus experiment (Free Spoken Digit Dataset, 5 seeds, 95% CIs): `experiments/`, `docs/results_fsdd.md`
+- Honest findings: strong on seen causes and stronger severity; fails on unseen cause combinations; weak open-set detection
+- `cpiv fit` trains a model locally from your own recordings; `docs/local_first.md`
+- Tests that the pipeline runs with the network blocked and that no network library is imported
+- FSDD adapter, `--no-audio`, sharded builds with `merge_datasets`, configurable faithfulness sample size
 
 ## 0.2.1
 - CI on Linux and macOS, packaging check, CodeQL, release workflow (GitHub Release, optional PyPI), Dependabot, CODEOWNERS, editorconfig, repository setup guide
